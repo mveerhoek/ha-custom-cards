@@ -153,48 +153,40 @@
             entityName ? { entity, name: entityName } : { entity })
         };
 
-        // De kaart wordt door Home Assistant zelf gemaakt (en zo nodig lazy geladen)
-        let element = null;
+        // Home Assistant laadt deze kaart lazy. Het element van createCardElement kan dan al bestaan
+        // vóórdat de klasse gedefinieerd is; een hass die we daarop zetten, schaduwt de setter van
+        // de kaart en de grafiek haalt nooit gegevens op. Daarom laten we Home Assistant alleen de
+        // klasse laden en maken we het element daarna zelf, in de volgorde: setConfig, hass, plaatsen.
+        const TAG = "hui-statistics-graph-card";
 
-        try {
-          element = await (await window.loadCardHelpers()).createCardElement(config);
-        } catch (err) {
-          console.warn("statistics_graph: createCardElement failed", err);
-        }
-
-        if (!element) {
-          const tag = "hui-statistics-graph-card";
+        if (!customElements.get(TAG)) {
+          try {
+            (await window.loadCardHelpers()).createCardElement(config);
+          } catch (err) {
+            console.warn("statistics_graph: loading the card failed", err);
+          }
 
           await Promise.race([
-            customElements.whenDefined(tag),
-            new Promise((resolve) => setTimeout(resolve, 3000))
+            customElements.whenDefined(TAG),
+            new Promise((resolve) => setTimeout(resolve, 5000))
           ]);
-
-          if (customElements.get(tag)) {
-            element = document.createElement(tag);
-            element.setConfig(config);
-          }
         }
 
         // Intussen gesloten of vervangen
         if (chart !== current) return;
 
-        if (!element) {
+        if (!customElements.get(TAG)) {
           body.textContent = "statistics-graph card not available";
           body.style.color = "var(--secondary-text-color)";
           return;
         }
 
+        const element = document.createElement(TAG);
+        element.setConfig(config);
         element.hass = card._hass;
+
         current.element = element;
         body.append(element);
-
-        // Was de kaart nog niet gedefinieerd, zet hass dan opnieuw zodra hij klaar is
-        if (!customElements.get(element.localName)) {
-          customElements.whenDefined(element.localName).then(() => {
-            if (chart === current) element.hass = card._hass;
-          });
-        }
       };
 
       const el = document.createElement("div");
