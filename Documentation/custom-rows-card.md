@@ -28,8 +28,8 @@ summary; clicking a displayed value opens its entity details.
 | `extras` | No | List of expandable controls |
 
 Each extra requires `type` and `entity` (except `sensors`, `consumption` and
-`bambu_print`, which use `entities` and separate sensor options, and `image`, which
-uses `image`). `name` and `icon` override the entity name and icon. Supported types:
+`bambu_print`, which use `entities` and separate sensor options, `statistics_graph`, which
+uses `entities` as a list of graph entities, and `image`, which uses `image`). `name` and `icon` override the entity name and icon. Supported types:
 
 - `media_player`: the button on the left opens more-info; it shows the album
   artwork (or other graphic offered by the player) and falls back to the icon
@@ -175,6 +175,31 @@ uses `image`). `name` and `icon` override the entity name and icon. Supported ty
   Home Assistant dialog of the `camera` entity, just like the camera button of
   `bambu_print`. The button is disabled while the entity is missing or unavailable.
 
+- `statistics_graph`: a compact row with an icon (`mdi:chart-line`, overridable with
+  `icon`), a name in bold (`name`, default `Chart` / `Grafiek`) and, on the right, a
+  button *Show* (*Toon*) that opens a pop-up with a Home Assistant statistics graph
+  of the configured entities. Instead of `entity` it takes `entities` (required, at
+  least one). The pop-up has the name of the row as its title and no title of its own
+  in the graph. It closes with the cross, Escape or a click next to it, and keeps the
+  focus inside while it is open. A graph that is open follows live updates. The graph
+  itself is fixed: a line chart, 5 minute buckets over the last day; only the
+  statistic types can be set. Home Assistant adds the statistic type to every name in
+  the legend (for example `(mean)`); the card hides that suffix. The entities need
+  long-term statistics (a `state_class` such as `measurement` or `total`), otherwise
+  Home Assistant has nothing to draw. An invalid or empty `entities` list, or an
+  unknown `stat_types` value, gives a configuration error.
+
+  | Option | Required | Default | Description |
+  | :--- | :--- | :--- | :--- |
+  | `name` | No | `Chart` (translated) | Name of the row and title of the pop-up |
+  | `icon` | No | `mdi:chart-line` | Icon of the row |
+  | `stat_types` | No | `[mean]` | A statistic type or a list of them: `mean`, `min`, `max`, `sum`, `state`, `change` |
+  | `entities` | Yes | | List of objects with `entity` (required), `name` (optional, replaces the entity name in the legend) and `color` (optional) |
+
+  Without `color`, the entities use this palette in order, starting again after the
+  thirteenth: `#000000`, `#a6cee3`, `#1f78b4`, `#b2df8a`, `#33a02c`, `#fb9a99`,
+  `#e31a1c`, `#fdbf6f`, `#ff7f00`, `#cab2d6`, `#6a3d9a`, `#ffff99`, `#b15928`.
+
 - `image`: shows a static image over the full width of the row, with the height
   following the proportions of the image. Instead of `entity` it takes `image`
   (required); `name` is optional and is used as the alternative text and tooltip. The row
@@ -290,6 +315,25 @@ entries:
         name: Latest snapshot
 ```
 
+A statistics graph in its own entry:
+
+```yaml
+type: custom:custom-rows-card
+entries:
+  - name: Energy
+    icon: mdi:flash
+    extras:
+      - type: statistics_graph
+        name: Consumption
+        stat_types: [mean, max]
+        entities:
+          - entity: sensor.house_power
+            name: House
+            color: "#1f78b4"
+          - entity: sensor.heat_pump_power
+            name: Heat pump
+```
+
 An entry whose `switch` is an `input_select` can give every option its own colour:
 
 ```yaml
@@ -327,6 +371,10 @@ The extras are not part of `custom-rows-card.js`. Every type has its own file in
 | `bambu_print` | `bambu.js` |
 | `camera` | `camera.js` |
 | `image` | `image.js` |
+| `statistics_graph` | `statistics-graph.js` |
+
+`image.js` and `statistics-graph.js` also need their rules in `custom-cards-shared.css`
+(`.extra-image-img`, and `.chart-btn`, `.cc-modal-chart` and `.cc-chart`).
 
 A type whose file is not imported is unknown: after three seconds the card shows
 an error for that extra. You can therefore remove the imports of types you never
