@@ -15,9 +15,9 @@ functionality.
 | **Custom Network Infrastructure Card** | Router status, networks, connected users and network devices | [Documentation](Documentation/custom-network-infrastructure-card.md) |
 | **Synology NAS Card** | NAS status, system usage, network traffic, volumes and disks | [Documentation](Documentation/synology-nas-card.md) |
 | **Custom Desktop Card** | Desktop computer status and performance | [Documentation](Documentation/custom-desktop-card.md) |
-| **Custom Rows Card** | Responsive rows with sensors, switches and expandable controls (media player, climate, power switch, cover, light, sensors, consumption, Bambu Lab printer, camera, image) | [Documentation](Documentation/custom-rows-card.md) |
+| **Custom Rows Card** | Responsive rows with sensors, switches and expandable controls (media player, climate, power switch, cover, light, sensors, consumption, Bambu Lab printer, camera, image, statistics graph) | [Documentation](Documentation/custom-rows-card.md) |
 | **Docker Combined Card** | Overview of Docker containers, grouped by project | [Documentation](Documentation/docker-combined-card.md) |
-| **Dockhand Card** | Overview of the stacks and containers of the Dockhand integration, discovered automatically | [Documentation](Documentation/dockhand-card.md) |
+| **Dockhand Card** | Overview of the stacks and containers of the Dockhand integration, discovered automatically, including available container updates | [Documentation](Documentation/dockhand-card.md) |
 
 ## Installation
 
@@ -64,7 +64,8 @@ ha-custom-cards/
     │   ├── sensors.js
     │   ├── bambu.js
     │   ├── camera.js
-    │   └── image.js
+    │   ├── image.js
+    │   └── statistics-graph.js
     ├── custom-cards-translations/
     │   ├── en.json
     │   └── nl.json
@@ -120,7 +121,7 @@ All text shown in the interface comes from these files: labels, status
 texts, confirmation questions, error messages, the card picker texts, the
 visual editor and the accessibility labels (`aria-label`) of buttons and
 sliders. Keys are grouped by prefix (`status.`, `label.`, `docker.`,
-`rows.`, `dockhand.`, `error.`, `editor.`, `card.`); every key must exist in `en.json`,
+`rows.`, `dockhand.`, `error.`, `editor.`, `card.`, `modal.`, `action.`); every key must exist in `en.json`,
 other language files may leave out keys. Configured names, entity
 values and custom confirmation messages remain as supplied by the user or
 Home Assistant. Symbols and units (`·`, `—`, `%`, `°C`, `W`, `kWh`, `m³`)
@@ -141,8 +142,12 @@ help texts are translated like the rest of the interface.
 -   Missing or unavailable sensor values are displayed as `Unknown` or
     `—`.
 -   Clickable values open the standard Home Assistant more-info dialog.
+-   The Custom Rows Card opens pop-ups for the climate temperature and presets
+    and for the statistics graph. The graph pop-up loads the same stylesheet as
+    the card (including `css_url`) and closes with the cross, Escape or a click
+    next to it.
 -   The Custom Rows Card, the Custom Network Infrastructure Card (restart) and
-    the Dockhand Card (start/stop) ask for confirmation in the row itself
+    the Dockhand Card (start/stop and update) ask for confirmation in the row itself
     instead of a pop-up: the row is replaced by the question with a cross
     (cancel) and a check (confirm), and returns after five seconds without a
     reaction.
