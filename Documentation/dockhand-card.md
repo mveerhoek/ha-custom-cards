@@ -19,6 +19,9 @@ project, and nothing has to be configured per container.
     the integration and the statistics sensors are enabled in Home Assistant
     (disabled by default). Without them the card shows `—` instead of a
     value.
+-   For update indicators, *Enable container updates* is switched on in the
+    integration. The integration then creates an `update` entity per container;
+    without it the card shows no update buttons.
 
 ## Configuration options
 
@@ -46,7 +49,9 @@ The card discovers everything itself, using the devices of the Dockhand
 integration:
 
 -   A device whose model contains *Stack* is a project. A device whose model
-    contains *Container* is a container.
+    contains *Container* is a container. Device names have the form
+    `<environment> – Stacks – <name>` or `<environment> – Containers – <name>`;
+    a name you gave the device in Home Assistant is used as the project name.
 -   The containers of a stack are taken from the `container_names` attribute
     of the stack's **Containers** sensor and matched by name with the
     container devices of the same environment.
@@ -70,7 +75,9 @@ Dutch names), and the status sensors by their state values (`running`,
 | Stack | CPU, memory, network in and out | CPU, memory usage and network sensors of the stack, with the number of running containers in the `running_containers` attribute |
 | Container | Status | *State* sensor, otherwise the switch |
 | Container | CPU, memory, network in and out | CPU, memory usage and network sensors of the container |
-| Container | Start/stop | The container switch |
+| Container | Start/stop | The container switch (switches for auto-update or auto-deploy are ignored) |
+| Container | Update available | The container's `update` entity (`on` = update available, attribute `in_progress` while installing) |
+| Container | Install update | The `update.install` action on that entity |
 
 The memory limit and percentage sensors are not used. Memory is shown in MB;
 network traffic is the total since the container started, shown with an
@@ -88,10 +95,13 @@ The header shows:
     containers found*.
 
 Click the header to show or hide the projects. Each project shows its name
-and a status badge on the first line, and its CPU, RAM, Rx and Tx on the
+and a status badge on the first line (with a `mdi:package-up` icon to the left
+of the badge when at least one of its containers has an update; its tooltip says
+how many), and its CPU, RAM, Rx and Tx on the
 second line. Click a project to show or hide its containers. Each container
 row shows an icon, the name, CPU, RAM, the status (running, stopped or
-unknown) and an on/off toggle.
+unknown), an update button (only when an update is available) and an on/off
+toggle.
 
 ### Project status
 
@@ -123,6 +133,17 @@ replaced by *Stop x?* or *Start x?* with a cross (cancel) and a check
 (confirm). Without a reaction the row returns after five seconds, and the
 question also disappears when the container is switched by something else in
 the meantime.
+
+## Updating containers
+
+When Dockhand reports an update for a container, a `mdi:package-up` button
+appears left of the on/off toggle. Clicking it asks for confirmation in the row
+itself, in the same way as starting and stopping (cross to cancel, check to
+confirm, back after five seconds), and then runs `update.install` on the
+container's update entity. While the update is installing the button stays
+visible but is disabled and marked as updating. The question disappears when the
+update is no longer available or is already running. The update button is
+hidden when no update is available.
 
 A container that is listed by its stack but has no device of its own is
 still shown, with an unknown status and without a toggle.
