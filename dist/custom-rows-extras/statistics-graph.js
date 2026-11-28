@@ -16,6 +16,7 @@
 // de pop-up toont de naam van de rij.
 (() => {
   const registry = (window.CustomRowsExtras ??= new Map());
+  console.info("custom-rows-extra statistics_graph v3 (hui-card)");
 
   // Standaardkleuren per entiteit (--graph-color-1 t/m 13)
   const CHART_COLORS = [
@@ -153,40 +154,61 @@
             entityName ? { entity, name: entityName } : { entity })
         };
 
-        // Home Assistant laadt deze kaart lazy. Het element van createCardElement kan dan al bestaan
-        // vóórdat de klasse gedefinieerd is; een hass die we daarop zetten, schaduwt de setter van
-        // de kaart en de grafiek haalt nooit gegevens op. Daarom laten we Home Assistant alleen de
-        // klasse laden en maken we het element daarna zelf, in de volgorde: setConfig, hass, plaatsen.
-        const TAG = "hui-statistics-graph-card";
+        // Zo maakt Home Assistant zelf de kaarten van een dashboard: via hui-card, dat de kaart
+        // laadt, config en hass doorgeeft en hass bij elke wijziging opnieuw zet.
+        try {
+          await window.loadCardHelpers();
+        } catch (err) {
+          console.warn("statistics_graph: loadCardHelpers failed", err);
+        }
 
-        if (!customElements.get(TAG)) {
+        await Promise.race([
+          customElements.whenDefined("hui-card"),
+          new Promise((resolve) => setTimeout(resolve, 3000))
+        ]);
+
+        // Intussen gesloten of vervangen
+        if (chart !== current) return;
+
+        let element;
+
+        if (customElements.get("hui-card")) {
+          element = document.createElement("hui-card");
+          element.hass = card._hass;
+          element.config = config;
+          current.element = element;
+          body.append(element);
+          element.load?.();
+        } else {
+          // Terugval: de kaart zelf, pas aangemaakt nadat de klasse gedefinieerd is
+          const TAG = "hui-statistics-graph-card";
+
           try {
             (await window.loadCardHelpers()).createCardElement(config);
           } catch (err) {
-            console.warn("statistics_graph: loading the card failed", err);
+            // alleen bedoeld om de kaart te laten laden
           }
 
           await Promise.race([
             customElements.whenDefined(TAG),
             new Promise((resolve) => setTimeout(resolve, 5000))
           ]);
+
+          if (chart !== current) return;
+
+          if (!customElements.get(TAG)) {
+            body.textContent = "statistics-graph card not available";
+            body.style.color = "var(--secondary-text-color)";
+            return;
+          }
+
+          element = document.createElement(TAG);
+          element.setConfig(config);
+          current.element = element;
+          body.append(element);
+          element.hass = card._hass;
+          element.requestUpdate?.();
         }
-
-        // Intussen gesloten of vervangen
-        if (chart !== current) return;
-
-        if (!customElements.get(TAG)) {
-          body.textContent = "statistics-graph card not available";
-          body.style.color = "var(--secondary-text-color)";
-          return;
-        }
-
-        const element = document.createElement(TAG);
-        element.setConfig(config);
-        element.hass = card._hass;
-
-        current.element = element;
-        body.append(element);
       };
 
       const el = document.createElement("div");
