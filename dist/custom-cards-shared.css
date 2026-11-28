@@ -313,29 +313,6 @@ ha-card {
   white-space: nowrap;
 }
 
-.container-actions {
-  display: inline-flex;
-  align-items: center;
-  justify-self: end;
-  gap: 4px;
-}
-.container-update[hidden] { display: none; }
-
-/* Projectkop: update-indicator links van het statusveld */
-.project-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.project-update {
-  --mdc-icon-size: 20px;
-  color: var(--warning-color, #ff9800);
-  flex-shrink: 0;
-}
-
-.project-update[hidden] { display: none; }
-
 /* Meetwaarde (IP, CPU, RAM, gebruik, temperatuur) */
 .device-value,
 .volume-usage,
@@ -402,8 +379,7 @@ ha-card {
 
 /* Ronde icoonknop aan het eind van een rij (herstarten, aan/uit) */
 .restart-btn,
-.container-toggle,
-.container-update {
+.container-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -745,45 +721,23 @@ ha-card {
   grid-auto-rows: minmax(32px, auto);
 }
 
-.container-toggle,
-.container-update {
-  transition: opacity 0.15s;
-}
-
 .container-toggle {
   color: var(--secondary-text-color);
+}
+
+.container-toggle:hover {
+  color: var(--primary-color);
 }
 
 .container-toggle.running {
   color: var(--success-color, var(--state-active-color));
 }
 
-/* Update beschikbaar: waarschuwingskleur */
-.container-update {
-  color: var(--warning-color, #ff9800);
-}
-
-.container-toggle ha-icon,
-.container-update ha-icon {
+.container-toggle ha-icon {
   --mdc-icon-size: 24px;
 }
 
-/* Hover: alleen de dekking verandert, geen kleur of vlak */
-@media (hover: hover) {
-  .container-toggle:hover,
-  .container-update:not(:disabled):hover {
-    opacity: 0.6;
-  }
-}
-
-/* Update loopt: knop uitgeschakeld */
-.container-update:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.container-toggle:focus-visible,
-.container-update:focus-visible {
+.container-toggle:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
   border-radius: 4px;
@@ -891,6 +845,55 @@ ha-card {
   .entry-head.expandable:hover {
     background: var(--secondary-background-color);
   }
+}
+
+/* Knop "Toon" rechts in de extra statistics_graph: opent de grafiek in een pop-up */
+.chart-btn {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 4px 12px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--primary-color);
+  background: var(--secondary-background-color);
+  background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+  transition: background 0.15s;
+}
+
+.chart-btn:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .chart-btn:hover {
+    background: color-mix(in srgb, var(--primary-color) 24%, transparent);
+  }
+}
+
+/* Pop-up met de grafiek: breder dan het gewone modal; de kaart van de grafiek heeft zelf
+   geen achtergrond, rand of schaduw (die heeft de pop-up al) */
+.cc-modal.cc-modal-chart {
+  max-width: 900px;
+}
+
+.cc-chart {
+  /* vaste hoogte: de grafiek vult zijn omgeving en klapt anders in tot niets */
+  height: min(60vh, 420px);
+  min-height: 240px;
+  --ha-card-background: transparent;
+  --ha-card-box-shadow: none;
+  --ha-card-border-width: 0;
+}
+
+.cc-chart > * {
+  display: block;
+  height: 100%;
 }
 
 .entry-chevron {
