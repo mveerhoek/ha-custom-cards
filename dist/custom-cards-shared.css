@@ -754,6 +754,10 @@ ha-card {
   color: var(--secondary-text-color);
 }
 
+.container-toggle:hover {
+  color: var(--primary-color);
+}
+
 .container-toggle.running {
   color: var(--success-color, var(--state-active-color));
 }
@@ -891,6 +895,52 @@ ha-card {
   .entry-head.expandable:hover {
     background: var(--secondary-background-color);
   }
+}
+
+/* Knop "Toon" rechts in de extra statistics_graph: opent de grafiek in een pop-up */
+.chart-btn {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 4px 12px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--primary-color);
+  background: var(--secondary-background-color);
+  background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+  transition: background 0.15s;
+}
+
+.chart-btn:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .chart-btn:hover {
+    background: color-mix(in srgb, var(--primary-color) 24%, transparent);
+  }
+}
+
+/* Pop-up met de grafiek: breder dan het gewone modal; de kaart van de grafiek heeft zelf
+   geen achtergrond, rand of schaduw (die heeft de pop-up al) */
+.cc-modal.cc-modal-chart {
+  max-width: 900px;
+}
+
+.cc-chart {
+  min-height: 240px;
+  --ha-card-background: transparent;
+  --ha-card-box-shadow: none;
+  --ha-card-border-width: 0;
+}
+
+.cc-chart > * {
+  display: block;
 }
 
 .entry-chevron {
