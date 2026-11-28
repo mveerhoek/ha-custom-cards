@@ -153,21 +153,48 @@
             entityName ? { entity, name: entityName } : { entity })
         };
 
-        let element;
+        // De kaart wordt door Home Assistant zelf gemaakt (en zo nodig lazy geladen)
+        let element = null;
 
         try {
-          element = (await window.loadCardHelpers()).createCardElement(config);
+          element = await (await window.loadCardHelpers()).createCardElement(config);
         } catch (err) {
-          element = document.createElement("hui-statistics-graph-card");
-          element.setConfig?.(config);
+          console.warn("statistics_graph: createCardElement failed", err);
+        }
+
+        if (!element) {
+          const tag = "hui-statistics-graph-card";
+
+          await Promise.race([
+            customElements.whenDefined(tag),
+            new Promise((resolve) => setTimeout(resolve, 3000))
+          ]);
+
+          if (customElements.get(tag)) {
+            element = document.createElement(tag);
+            element.setConfig(config);
+          }
         }
 
         // Intussen gesloten of vervangen
         if (chart !== current) return;
 
+        if (!element) {
+          body.textContent = "statistics-graph card not available";
+          body.style.color = "var(--secondary-text-color)";
+          return;
+        }
+
         element.hass = card._hass;
         current.element = element;
         body.append(element);
+
+        // Was de kaart nog niet gedefinieerd, zet hass dan opnieuw zodra hij klaar is
+        if (!customElements.get(element.localName)) {
+          customElements.whenDefined(element.localName).then(() => {
+            if (chart === current) element.hass = card._hass;
+          });
+        }
       };
 
       const el = document.createElement("div");
