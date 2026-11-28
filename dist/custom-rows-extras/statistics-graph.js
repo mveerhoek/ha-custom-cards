@@ -16,7 +16,7 @@
 // de pop-up toont de naam van de rij.
 (() => {
   const registry = (window.CustomRowsExtras ??= new Map());
-  console.info("custom-rows-extra statistics_graph v3 (hui-card)");
+  console.info("custom-rows-extra statistics_graph v4 (hui-card, in home-assistant)");
 
   // Standaardkleuren per entiteit (--graph-color-1 t/m 13)
   const CHART_COLORS = [
@@ -141,7 +141,10 @@
 
         const current = { host, onKey, trigger, element: null };
         chart = current;
-        document.body.append(host);
+        // De pop-up moet binnen de Home Assistant-app staan, niet los op document.body: de grafiek
+        // haalt zijn gegevens via context-verzoeken op, en die komen alleen aan bij elementen
+        // binnen <home-assistant> (zoals de eigen dialogen van Home Assistant)
+        (document.querySelector("home-assistant")?.shadowRoot || document.body).append(host);
 
         // De grafiek zelf (vaste instellingen)
         const config = {
