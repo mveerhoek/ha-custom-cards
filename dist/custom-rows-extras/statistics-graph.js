@@ -7,22 +7,28 @@
 //     - type: statistics_graph
 //       name: Verbruik                 # optioneel, standaard "Grafiek"
 //       icon: mdi:chart-line           # optioneel, standaard mdi:chart-line
+//       stat_types: [mean]             # optioneel, lijst of enkele waarde uit: mean, min, max,
+//                                      # sum, state, change. Standaard: [mean]
 //       entities:                      # verplicht: minstens één entiteit
 //         - entity: sensor.verbruik
 //           name: Rest verbruik        # optioneel
 //           color: "#1f78b4"           # optioneel, standaard het kleurenpalet hieronder
 //
-// De grafiek zelf staat vast (lijn, 5 minuten, gemiddelde, 1 dag) en heeft geen eigen titel:
-// de pop-up toont de naam van de rij.
+// De grafiek zelf staat vast (lijn, 5 minuten, 1 dag; alleen de stat_types is instelbaar) en heeft
+// geen eigen titel: de pop-up toont de naam van de rij. Het achtervoegsel met het statistiektype
+// in de legenda (bijv. "(gemiddeld)") wordt verborgen.
 (() => {
   const registry = (window.CustomRowsExtras ??= new Map());
-  console.info("custom-rows-extra statistics_graph v4 (hui-card, in home-assistant)");
+  console.info("custom-rows-extra statistics_graph v5 (hui-card, in home-assistant)");
 
   // Standaardkleuren per entiteit (--graph-color-1 t/m 13)
   const CHART_COLORS = [
     "#000000", "#a6cee3", "#1f78b4", "#b2df8a", "#33a02c", "#fb9a99", "#e31a1c",
     "#fdbf6f", "#ff7f00", "#cab2d6", "#6a3d9a", "#ffff99", "#b15928"
   ];
+
+  const STAT_TYPES = ["mean", "min", "max", "sum", "state", "change"];
+  const DEFAULT_STAT_TYPES = ["mean"];
 
   const text = (value) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
 
@@ -34,8 +40,23 @@
         throw { key: "error.rows_extra_statistics", params };
       }
 
+      // stat_types: lijst of één waarde; zonder opgave het gemiddelde (zoals voorheen)
+      let statTypes = DEFAULT_STAT_TYPES;
+
+      if (extra.stat_types !== undefined && extra.stat_types !== null) {
+        const raw = Array.isArray(extra.stat_types) ? extra.stat_types : [extra.stat_types];
+        const types = raw.map((type) => text(type)?.toLowerCase());
+
+        if (!types.length || types.some((type) => !STAT_TYPES.includes(type))) {
+          throw { key: "error.rows_extra_statistics", params };
+        }
+
+        statTypes = [...new Set(types)];
+      }
+
       return {
         name: text(extra.name),
+        statTypes,
         icon: text(extra.icon) || "mdi:chart-line",
         entities: list.map((item, index) => ({
           entity: text(item.entity),
@@ -55,9 +76,68 @@
         const closing = chart;
         chart = null;
         document.removeEventListener("keydown", closing.onKey, true);
+        closing.stopWatching?.();
         closing.host.remove();
 
         if (restoreFocus) closing.trigger?.focus?.();
+      };
+
+      // De legenda van Home Assistant zet het statistiektype achter de naam, bijv. "Naam (gemiddeld)".
+      // Dat is niet instelbaar, dus het wordt na het renderen uit de legendatekst gehaald.
+      // De legenda staat in geneste shadow roots en Lit vervangt de tekst bij elke update,
+      // daarom een MutationObserver per gevonden shadow root.
+      const suffixRegex = () => {
+        const labels = extra.statTypes
+          .map((type) => card._hass?.localize?.(`ui.components.statistics_charts.statistic_types.${type}`))
+          .filter(Boolean)
+          .concat(extra.statTypes)
+          .map((label) => label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+
+        return new RegExp(`\\s*\\((?:${[...new Set(labels)].join("|")})\\)\\s*$`, "i");
+      };
+
+      const watchLegend = (rootNode) => {
+        const regex = suffixRegex();
+        const seen = new WeakSet();
+        const observers = [];
+
+        const clean = (node) => {
+          const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+
+          for (let current = walker.currentNode; current; current = walker.nextNode()) {
+            if (current.nodeType === Node.TEXT_NODE) {
+              if (regex.test(current.nodeValue)) current.nodeValue = current.nodeValue.replace(regex, "");
+              continue;
+            }
+
+            // Ook de title-tooltip van een legenda-item
+            const title = current.getAttribute?.("title");
+            if (title && regex.test(title)) current.setAttribute("title", title.replace(regex, ""));
+
+            if (current.shadowRoot) attach(current.shadowRoot);
+          }
+        };
+
+        const attach = (shadow) => {
+          if (seen.has(shadow)) return;
+          seen.add(shadow);
+
+          const observer = new MutationObserver(() => clean(shadow));
+          observer.observe(shadow, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title"] });
+          observers.push(observer);
+          clean(shadow);
+        };
+
+        // De eigen DOM van het element (hui-card) en alles eronder
+        const start = (node) => {
+          const observer = new MutationObserver(() => clean(node));
+          observer.observe(node, { childList: true, subtree: true });
+          observers.push(observer);
+          clean(node);
+        };
+
+        start(rootNode);
+        return () => observers.forEach((observer) => observer.disconnect());
       };
 
       const openChart = async (trigger) => {
@@ -139,7 +219,7 @@
         };
         document.addEventListener("keydown", onKey, true);
 
-        const current = { host, onKey, trigger, element: null };
+        const current = { host, onKey, trigger, element: null, stopWatching: watchLegend(body) };
         chart = current;
         // De pop-up moet binnen de Home Assistant-app staan, niet los op document.body: de grafiek
         // haalt zijn gegevens via context-verzoeken op, en die komen alleen aan bij elementen
@@ -152,7 +232,7 @@
           chart_type: "line",
           period: "5minute",
           days_to_show: 1,
-          stat_types: ["mean"],
+          stat_types: extra.statTypes,
           entities: extra.entities.map(({ entity, name: entityName }) =>
             entityName ? { entity, name: entityName } : { entity })
         };
