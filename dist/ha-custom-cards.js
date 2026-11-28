@@ -19,3 +19,4 @@ import "./custom-rows-extras/sensors.js";
 import "./custom-rows-extras/bambu.js";
 import "./custom-rows-extras/camera.js";
 import "./custom-rows-extras/image.js";
+import "./custom-rows-extras/statistics-graph.js";
