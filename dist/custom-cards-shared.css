@@ -713,6 +713,25 @@ ha-card {
   line-height: 20px;
 }
 
+/* Omgevingen: kop, projecten, scheidingslijn, volgende omgeving */
+
+.environment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.environment-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  padding-bottom: 2px;
+}
+
+.environment-divider {
+  margin: 4px 0;
+}
+
 /* Containers per project */
 
 .container-grid {

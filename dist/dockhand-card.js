@@ -308,20 +308,43 @@
             })
             .sort(byName);
 
-          return { name: stack.displayName, stack, members };
+          return { name: stack.displayName, env: stack.env || null, stack, members };
         });
 
-        const others = discovery.containers
-          .filter((container) => !claimed.has(container))
-          .map((container) => ({ name: container.name, container }))
-          .sort(byName);
+        // Containers die in geen enkele stack zitten: per omgeving een eigen project "Other"
+        const othersByEnv = new Map();
 
-        if (others.length) {
-          projects.push({ name: this._t("docker.other"), stack: null, members: others });
+        for (const container of discovery.containers) {
+          if (claimed.has(container)) continue;
+
+          const env = container.env || null;
+          if (!othersByEnv.has(env)) othersByEnv.set(env, []);
+          othersByEnv.get(env).push({ name: container.name, container });
         }
 
+        for (const [env, members] of othersByEnv) {
+          projects.push({
+            name: this._t("docker.other"),
+            env,
+            stack: null,
+            members: members.sort(byName)
+          });
+        }
+
+        // Gegroepeerd per omgeving (alfabetisch, zonder omgeving laatst);
+        // binnen een omgeving de stacks op naam en "Other" onderaan
+        projects.sort((a, b) => {
+          if (a.env !== b.env) {
+            if (a.env === null) return 1;
+            if (b.env === null) return -1;
+            return a.env.localeCompare(b.env);
+          }
+          return Boolean(b.stack) - Boolean(a.stack);
+        });
+
         const key = projects
-          .map((project) => `${project.name}:${project.members.map((m) => m.name).join(",")}`)
+          .map((project) =>
+            `${project.env || ""}/${project.name}:${project.members.map((m) => m.name).join(",")}`)
           .join("|");
 
         return { projects, key };
@@ -353,16 +376,54 @@
 
       _rebuildProjects(model) {
         this._disposeRows();
-        this._projects = model.projects.map((data) => this._createProject(data.name, data.members));
-        this._projectList.replaceChildren(...this._projects.map((project) => project.el));
+        this._projects = model.projects.map((data) =>
+          this._createProject(data.name, data.env, data.members)
+        );
+
+        // Projecten per omgeving: kop met de omgevingsnaam, de projecten, dan een scheidingslijn
+        const nodes = [];
+        let section = null;
+        let currentEnv;
+
+        this._projects.forEach((project, index) => {
+          const env = model.projects[index].env;
+
+          if (!section || env !== currentEnv) {
+            if (section) {
+              const divider = document.createElement("div");
+              divider.className = "divider environment-divider";
+              nodes.push(divider);
+            }
+
+            section = document.createElement("div");
+            section.className = "environment";
+            currentEnv = env;
+
+            if (env) {
+              const title = document.createElement("div");
+              title.className = "environment-title";
+              title.textContent = env;
+              section.append(title);
+            }
+
+            nodes.push(section);
+          }
+
+          section.append(project.el);
+        });
+
+        this._projectList.replaceChildren(...nodes);
       }
 
       // Bouwt één projectvak (kop + uitklapbare containerlijst)
-      _createProject(name, members) {
+      _createProject(name, env, members) {
         const el = document.createElement("div");
         el.className = "project";
 
-        const expanded = Boolean(this._expandedProjects[name]);
+        // Uitklapstatus per omgeving + projectnaam (twee omgevingen kunnen dezelfde naam hebben)
+        const key = `${env || ""}/${name}`;
+
+        const expanded = Boolean(this._expandedProjects[key]);
 
         const header = document.createElement("div");
         header.className = "project-header";
@@ -409,9 +470,9 @@
         grid.hidden = !expanded;
 
         const toggleContainers = () => {
-          const next = !this._expandedProjects[name];
+          const next = !this._expandedProjects[key];
 
-          this._expandedProjects[name] = next;
+          this._expandedProjects[key] = next;
           grid.hidden = !next;
 
           header.setAttribute("aria-expanded", String(next));
@@ -425,7 +486,7 @@
 
         el.append(header, grid);
 
-        const project = { name, el, summary, status, updateIcon, grid, rows: [] };
+        const project = { name, key, el, summary, status, updateIcon, grid, rows: [] };
 
         this._createRows(project, members);
 
@@ -879,7 +940,7 @@
         for (const project of this._projects) {
           size += 2;
 
-          if (this._expandedProjects[project.name]) {
+          if (this._expandedProjects[project.key]) {
             size += project.rows.length;
           }
         }
