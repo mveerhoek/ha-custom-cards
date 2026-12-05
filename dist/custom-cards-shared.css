@@ -743,6 +743,84 @@ ha-card {
   border-radius: 4px;
 }
 
+/* Update-indicatoren (dockhand-card) */
+
+:host(dockhand-card) {
+  --cc-update-color: #ff9800;     /* kleur van het update-icoon en de update-knop */
+  --cc-update-hover-opacity: 0.7; /* bij hover: lichtere tint (30% minder dekking) */
+}
+
+/* Project: update-icoon links van de status, op dezelfde regel */
+.project-status {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.project-update {
+  --mdc-icon-size: 20px;
+  color: var(--cc-update-color, #ff9800);
+}
+
+.project-update[hidden] {
+  display: none;
+}
+
+/* Container: update-knop links van de aan/uit-knop, op dezelfde regel */
+.container-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.container-update {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: none;
+  background: transparent;
+  color: var(--cc-update-color, #ff9800);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.container-update[hidden] {
+  display: none;
+}
+
+.container-update ha-icon {
+  --mdc-icon-size: 24px;
+}
+
+.container-update:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.container-update.updating ha-icon {
+  animation: cc-update-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes cc-update-pulse {
+  50% { opacity: 0.4; }
+}
+
+@media (hover: hover) {
+  .container-update:not(:disabled):hover {
+    background: transparent;
+    opacity: var(--cc-update-hover-opacity, 0.7);
+  }
+}
+
+.container-update:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 /* Bevestiging in de rij (dockhand-card): vraag over de eerste vier kolommen,
    kruis en vink in de laatste twee. Compacte knoppen passen in de rij. */
 .container-confirm-text {
