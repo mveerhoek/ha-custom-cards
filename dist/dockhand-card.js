@@ -46,6 +46,7 @@
         // Opgeklapt/uitgeklapt per niveau
         this._expanded = false;
         this._expandedProjects = {};
+        this._expandedEnvironments = {};
 
         this._build();
       }
@@ -380,13 +381,19 @@
           this._createProject(data.name, data.env, data.members)
         );
 
+        // Bij meer dan één omgeving zijn alleen de omgevingskoppen zichtbaar;
+        // klikken op een kop toont of verbergt de projecten van die omgeving
+        const multiEnv = new Set(model.projects.map((data) => data.env)).size > 1;
+
         // Projecten per omgeving: kop met de omgevingsnaam, de projecten, dan een scheidingslijn
         const nodes = [];
         let section = null;
+        let list = null;
         let currentEnv;
 
         this._projects.forEach((project, index) => {
           const env = model.projects[index].env;
+          project.env = env;
 
           if (!section || env !== currentEnv) {
             if (section) {
@@ -398,8 +405,55 @@
             section = document.createElement("div");
             section.className = "environment";
             currentEnv = env;
+            list = section;
 
-            if (env) {
+            if (env && multiEnv) {
+              const open = Boolean(this._expandedEnvironments[env]);
+              section.classList.toggle("open", open);
+
+              const envHeader = document.createElement("div");
+              envHeader.className = "environment-title environment-header";
+              envHeader.setAttribute("role", "button");
+              envHeader.setAttribute("tabindex", "0");
+              envHeader.setAttribute("aria-expanded", String(open));
+              envHeader.setAttribute(
+                "aria-label",
+                `${env}: ${this._t(open ? "docker.hide_projects" : "docker.show_projects")}`
+              );
+
+              const envName = document.createElement("span");
+              envName.className = "environment-name";
+              envName.textContent = env;
+
+              const chevron = document.createElement("ha-icon");
+              chevron.className = "environment-chevron";
+              chevron.icon = "mdi:chevron-down";
+
+              envHeader.append(envName, chevron);
+
+              list = document.createElement("div");
+              list.className = "environment-projects";
+              list.hidden = !open;
+
+              const toggleEnvironment = () => {
+                const next = !this._expandedEnvironments[env];
+
+                this._expandedEnvironments[env] = next;
+                list.hidden = !next;
+                section.classList.toggle("open", next);
+
+                envHeader.setAttribute("aria-expanded", String(next));
+                envHeader.setAttribute(
+                  "aria-label",
+                  `${env}: ${this._t(next ? "docker.hide_projects" : "docker.show_projects")}`
+                );
+              };
+
+              this._onActivate(envHeader, toggleEnvironment);
+
+              section.append(envHeader, list);
+            } else if (env) {
+              // Eén omgeving: gewone kop, projecten direct zichtbaar
               const title = document.createElement("div");
               title.className = "environment-title";
               title.textContent = env;
@@ -409,9 +463,10 @@
             nodes.push(section);
           }
 
-          section.append(project.el);
+          list.append(project.el);
         });
 
+        this._multiEnv = multiEnv;
         this._projectList.replaceChildren(...nodes);
       }
 
@@ -937,7 +992,14 @@
 
         let size = 3;
 
+        if (this._multiEnv) {
+          size += new Set(this._projects.map((project) => project.env).filter(Boolean)).size;
+        }
+
         for (const project of this._projects) {
+          // Projecten in een ingeklapte omgeving zijn verborgen
+          if (this._multiEnv && project.env && !this._expandedEnvironments[project.env]) continue;
+
           size += 2;
 
           if (this._expandedProjects[project.key]) {
