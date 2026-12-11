@@ -732,6 +732,54 @@ ha-card {
   margin: 4px 0;
 }
 
+/* Klikbare omgevingskop (bij meer dan één omgeving) */
+
+.environment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+
+.environment-header:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .environment-header:hover {
+    background: var(--divider-color);
+    background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  }
+}
+
+.environment-name {
+  min-width: 0;
+}
+
+.environment-chevron {
+  --mdc-icon-size: 22px;
+  color: var(--secondary-text-color);
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.environment.open .environment-chevron {
+  transform: rotate(180deg);
+}
+
+.environment-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 /* Containers per project */
 
 .container-grid {
