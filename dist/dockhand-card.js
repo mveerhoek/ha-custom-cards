@@ -431,16 +431,19 @@
 
               envHeader.append(envName, chevron);
 
-              list = document.createElement("div");
-              list.className = "environment-projects";
-              list.hidden = !open;
+              const envList = document.createElement("div");
+              envList.className = "environment-projects";
+              envList.hidden = !open;
+
+              // Vaste verwijzing naar deze omgeving (section/list worden per omgeving overschreven)
+              const envSection = section;
 
               const toggleEnvironment = () => {
                 const next = !this._expandedEnvironments[env];
 
                 this._expandedEnvironments[env] = next;
-                list.hidden = !next;
-                section.classList.toggle("open", next);
+                envList.hidden = !next;
+                envSection.classList.toggle("open", next);
 
                 envHeader.setAttribute("aria-expanded", String(next));
                 envHeader.setAttribute(
@@ -451,7 +454,8 @@
 
               this._onActivate(envHeader, toggleEnvironment);
 
-              section.append(envHeader, list);
+              section.append(envHeader, envList);
+              list = envList;
             } else if (env) {
               // Eén omgeving: gewone kop, projecten direct zichtbaar
               const title = document.createElement("div");
