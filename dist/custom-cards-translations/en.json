@@ -175,5 +175,21 @@
   "network.port_modal.port": "Port",
   "network.port_modal.speed": "Link speed",
   "network.port_modal.poe": "PoE power",
-  "network.port_modal.name": "Name"
+  "network.port_modal.name": "Name",
+  "card.updates.name": "Custom Updates Card",
+  "card.updates.description": "Available updates per entity, with a button to run them.",
+  "updates.default_title": "Updates",
+  "updates.entity_count_one": "{count} entity",
+  "updates.entity_count_other": "{count} entities",
+  "updates.no_entities": "No entities configured",
+  "updates.update": "Run updates for {name}",
+  "updates.running": "Updating {name}",
+  "updates.confirm": "Run updates for {name}?",
+  "error.updates_list": "'entities' must be a list",
+  "error.updates_entity": "Entity {number}: name, updates and update_action are required",
+  "editor.updates.title": "Title",
+  "editor.updates.icon": "Icon",
+  "editor.updates.entities": "Entities",
+  "editor.updates.entities.help": "List with per entity: name, updates (template sensor) and update_action.",
+  "editor.updates.example": "- name: Proxmox\n  updates: sensor.proxmox_updates\n  update_action:\n    action: perform-action\n    perform_action: script.update_proxmox"
 }
