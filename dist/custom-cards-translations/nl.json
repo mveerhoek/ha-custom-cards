@@ -191,7 +191,7 @@
   "editor.updates.icon": "Icoon",
   "editor.updates.entities": "Entiteiten",
   "editor.updates.entities.help": "Lijst met per entiteit: name, updates (templatesensor) en update_action.",
-  "editor.updates.example": "- name: Proxmox\n  updates: sensor.proxmox_updates\n  update_action:\n    action: perform-action\n    perform_action: script.update_proxmox"
+  "editor.updates.example": "- name: Proxmox\n  updates: sensor.proxmox_updates\n  update_action:\n    action: perform-action\n    perform_action: script.update_proxmox",
   "systems.header.name": "Naam",
   "systems.header.ip": "IP",
   "systems.header.used": "Gebruikt",
