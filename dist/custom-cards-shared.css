@@ -1629,3 +1629,66 @@ ha-card {
   border: 1px solid lightgray;
   border-radius: 3px;
 }
+
+/* ---------- custom-systems-card ---------- */
+
+.systems-header {
+  margin-bottom: 8px;
+}
+
+/* status | naam | IP | CPU | RAM | gebruikt | totaal */
+.systems-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) repeat(5, max-content);
+  align-items: center;
+  column-gap: var(--cc-systems-gap, 8px);
+  row-gap: 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.systems-head {
+  color: var(--secondary-text-color);
+  font-size: 11px;
+}
+
+.systems-value {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.systems-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.systems-ip,
+.systems-cpu,
+.systems-ram,
+.systems-used,
+.systems-total {
+  text-align: right;
+}
+
+.systems-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 18px;
+}
+
+.systems-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.systems-dot.status-success { background: var(--success-color, #43a047); }
+.systems-dot.status-warning { background: var(--warning-color, #ffa600); }
+.systems-dot.status-error { background: var(--error-color, #db4437); }
+
+.systems-empty {
+  grid-column: 1 / -1;
+}
