@@ -18,6 +18,7 @@ functionality.
 | **Custom Rows Card** | Responsive rows with sensors, switches and expandable controls (media player, climate, power switch, cover, light, sensors, consumption, Bambu Lab printer, camera, image, statistics graph) | [Documentation](Documentation/custom-rows-card.md) |
 | **Docker Combined Card** | Overview of Docker containers, grouped by project | [Documentation](Documentation/docker-combined-card.md) |
 | **Dockhand Card** | Overview of the stacks and containers of the Dockhand integration, discovered automatically, including available container updates | [Documentation](Documentation/dockhand-card.md) |
+| **Systems Card** | Systems with status, IP, CPU, RAM and storage in aligned columns | [Documentation](Documentation/custom-systems-card.md) |
 
 ## Installation
 
@@ -46,7 +47,8 @@ ha-custom-cards/
 │   ├── custom-desktop-card.md
 │   ├── custom-rows-card.md
 │   ├── docker-combined-card.md
-│   └── dockhand-card.md
+│   ├── dockhand-card.md
+│   └── custom-systems-card.md
 └── dist/
     ├── ha-custom-cards.js
     ├── custom-cards-shared.js
@@ -70,7 +72,8 @@ ha-custom-cards/
     │   ├── en.json
     │   └── nl.json
     ├── docker-combined-card.js
-    └── dockhand-card.js
+    ├── dockhand-card.js
+    └── custom-systems-card.js
 ```
 
 -   **ha-custom-cards.js** -- central entry point that loads all cards and the
@@ -103,6 +106,7 @@ in a separate guide in the [Documentation](Documentation/) folder:
 -   [Custom Rows Card](Documentation/custom-rows-card.md)
 -   [Docker Combined Card](Documentation/docker-combined-card.md)
 -   [Dockhand Card](Documentation/dockhand-card.md)
+-   [Systems Card](Documentation/custom-systems-card.md)
 
 All examples use the YAML configuration format for Home Assistant dashboards.
 
@@ -130,7 +134,7 @@ are not translated.
 ## Visual editor
 
 Every card has a visual editor. Single options such as entities and names are
-form fields; lists (`networks`, `devices`, `volumes`, `projects` and `entries`)
+form fields; lists (`networks`, `devices`, `volumes`, `projects`, `entries` and `items`)
 are edited as YAML in an object field. A list must start with a dash (`- `);
 otherwise a warning is shown and the change is not applied. Where available,
 the editor also contains an example of the lists in YAML. Editor labels and
