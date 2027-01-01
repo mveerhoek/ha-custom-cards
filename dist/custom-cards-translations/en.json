@@ -189,7 +189,7 @@
   "editor.systems.name": "Title (optional)",
   "editor.systems.items": "Systems (YAML list)",
   "editor.systems.items.help": "Per system: name, device_tracker, cpu, memory, storage_used and storage_total (or storage_free).",
-  "editor.systems.example": "items:\n  - name: NAS\n    device_tracker: device_tracker.nas\n    cpu: sensor.nas_cpu\n    memory: sensor.nas_memory\n    storage_used: sensor.nas_storage_used\n    storage_total: sensor.nas_storage_total   # of storage_free"
+  "editor.systems.example": "items:\n  - name: NAS\n    device_tracker: device_tracker.nas\n    cpu: sensor.nas_cpu\n    memory: sensor.nas_memory\n    storage_used: sensor.nas_storage_used\n    storage_total: sensor.nas_storage_total   # of storage_free",
   "systems.header.name": "Name",
   "systems.header.ip": "IP",
   "systems.header.used": "Used",
