@@ -192,4 +192,18 @@
   "editor.updates.entities": "Entiteiten",
   "editor.updates.entities.help": "Lijst met per entiteit: name, updates (templatesensor) en update_action.",
   "editor.updates.example": "- name: Proxmox\n  updates: sensor.proxmox_updates\n  update_action:\n    action: perform-action\n    perform_action: script.update_proxmox"
+  "systems.header.name": "Naam",
+  "systems.header.ip": "IP",
+  "systems.header.used": "Gebruikt",
+  "systems.header.total": "Totaal",
+  "systems.no_items": "Geen systemen geconfigureerd",
+  "error.systems_items": "items moet een lijst zijn.",
+  "error.systems_name": "Regel {index}: stel een naam in met de optie name.",
+  "card.systems.name": "Systemenkaart",
+  "card.systems.description": "Status, IP, CPU, RAM en opslag per systeem.",
+  "card.systems.default_name": "Systemen",
+  "editor.systems.name": "Titel (optioneel)",
+  "editor.systems.items": "Systemen (YAML-lijst)",
+  "editor.systems.items.help": "Per systeem: name, device_tracker, cpu, memory, storage_used en storage_total (of storage_free).",
+  "editor.systems.example": "items:\n  - name: NAS\n    device_tracker: device_tracker.nas\n    cpu: sensor.nas_cpu\n    memory: sensor.nas_memory\n    storage_used: sensor.nas_storage_used\n    storage_total: sensor.nas_storage_total   # of storage_free"
 }
