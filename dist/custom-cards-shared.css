@@ -6,6 +6,7 @@
      - docker-combined-card
      - dockhand-card
      - custom-rows-card
+     - custom-updates-card
 
    Opbouw
      1. Basis en gedeelde onderdelen (voor alle kaarten)
@@ -277,7 +278,8 @@ ha-card {
 
 /* Uitklapbare lijst direct onder de kop */
 .devices-list,
-.volume-list {
+.volume-list,
+.updates-list {
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px solid var(--divider-color);
@@ -812,7 +814,8 @@ ha-card {
 
 /* Update-indicatoren (dockhand-card) */
 
-:host(dockhand-card) {
+:host(dockhand-card),
+:host(custom-updates-card) {
   --cc-update-color: #ff9800;     /* kleur van het update-icoon en de update-knop */
   --cc-update-hover-opacity: 0.7; /* bij hover: lichtere tint (30% minder dekking) */
 }
@@ -907,6 +910,54 @@ ha-card {
 }
 
 .container-confirm-no {
+  justify-self: end;
+}
+
+
+/* ---------- custom-updates-card ---------- */
+/* De update-knop gebruikt .container-update (zie dockhand-card hierboven). */
+
+:host(custom-updates-card) {
+  --cc-card-padding: 8px;
+  --cc-icon-size: 26px;
+  --cc-header-gap: 10px;
+}
+
+/* kolommen: naam | aantal updates | knop */
+.updates-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(24px, auto) 28px;
+  grid-auto-rows: minmax(32px, auto);
+  column-gap: 8px;
+  align-items: center;
+}
+
+.updates-list .device-name,
+.update-confirm-text {
+  padding-left: 10px;
+}
+
+.updates-list .empty {
+  grid-column: 1 / -1;
+  padding: 4px 10px;
+}
+
+/* Bevestiging in de rij: vraag over de naamkolom, kruis en vink in de laatste twee */
+.update-confirm-text {
+  min-width: 0;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.updates-list .icon-btn {
+  width: 24px;
+  height: 24px;
+  --mdc-icon-size: 16px;
+}
+
+.update-confirm-no {
   justify-self: end;
 }
 

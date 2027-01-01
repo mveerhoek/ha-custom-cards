@@ -175,5 +175,21 @@
   "network.port_modal.port": "Poort",
   "network.port_modal.speed": "Linksnelheid",
   "network.port_modal.poe": "PoE-vermogen",
-  "network.port_modal.name": "Naam"
+  "network.port_modal.name": "Naam",
+  "card.updates.name": "Custom Updates Card",
+  "card.updates.description": "Beschikbare updates per entiteit, met een knop om ze uit te voeren.",
+  "updates.default_title": "Updates",
+  "updates.entity_count_one": "{count} entiteit",
+  "updates.entity_count_other": "{count} entiteiten",
+  "updates.no_entities": "Geen entiteiten geconfigureerd",
+  "updates.update": "Updates uitvoeren voor {name}",
+  "updates.running": "Updates voor {name} worden uitgevoerd",
+  "updates.confirm": "Updates voor {name} uitvoeren?",
+  "error.updates_list": "'entities' moet een lijst zijn",
+  "error.updates_entity": "Entiteit {number}: name, updates en update_action zijn verplicht",
+  "editor.updates.title": "Titel",
+  "editor.updates.icon": "Icoon",
+  "editor.updates.entities": "Entiteiten",
+  "editor.updates.entities.help": "Lijst met per entiteit: name, updates (templatesensor) en update_action.",
+  "editor.updates.example": "- name: Proxmox\n  updates: sensor.proxmox_updates\n  update_action:\n    action: perform-action\n    perform_action: script.update_proxmox"
 }

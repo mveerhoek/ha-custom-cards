@@ -8,6 +8,7 @@ import "./custom-desktop-card.js";
 import "./custom-rows-card.js";
 import "./docker-combined-card.js";
 import "./dockhand-card.js"
+import "./custom-updates-card.js"
 
 // Extra elementen van de custom rows card (laad alleen de types die je gebruikt)
 import "./custom-rows-extras/media.js";
